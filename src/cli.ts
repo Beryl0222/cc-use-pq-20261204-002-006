@@ -9,6 +9,7 @@ import { current, readRequest } from './review/state.js';
 import { timeline } from './review/timeline.js';
 import { readFilters, worklist } from './review/worklist.js';
 import { Journal } from './storage/journal.js';
+import { executeBi } from './bilingual/cli.js';
 
 const help = [
   '用法',
@@ -21,6 +22,19 @@ const help = [
   '  node dist/cli.js suggest ROOT EPISODE LOCALE CUE',
   '  node dist/cli.js export ROOT EPISODE LOCALE DELIVERY OUTPUT',
   '  node dist/cli.js verify OUTPUT [MANIFEST_SHA256]',
+  '双语场次（两个已核对语种版本的同屏审核与交付）：',
+  '  node dist/cli.js bi-inspect SESSION-SPEC.json',
+  '  node dist/cli.js bi-versions ROOT EPISODE',
+  '  node dist/cli.js bi-apply ROOT EPISODE SESSION REQUEST.json',
+  '  node dist/cli.js bi-status ROOT EPISODE SESSION',
+  '  node dist/cli.js bi-review ROOT EPISODE SESSION [FILTER.json]',
+  '  node dist/cli.js bi-screen ROOT EPISODE SESSION',
+  '  node dist/cli.js bi-suggest ROOT EPISODE SESSION PAIR',
+  '  node dist/cli.js bi-recheck ROOT EPISODE SESSION',
+  '  node dist/cli.js bi-export ROOT EPISODE SESSION DELIVERY OUTPUT',
+  '  node dist/cli.js bi-verify OUTPUT [MANIFEST_SHA256]',
+  '  双语命令也支持 `bilingual <子命令>`、`pair <子命令>`、`dual <子命令>` 形式，',
+  '  以及 `pair-*` / `dual-*` 前缀；worklist/timeline/drift 等别名见 `bi-* --help`。',
 ].join('\n');
 
 function jsonInput(path: string): unknown {
@@ -50,6 +64,11 @@ const arity = {
 
 function execute(argv: string[]): unknown {
   const [verb, ...args] = argv;
+  if (verb === 'bilingual' || verb === 'pair' || verb === 'dual'
+      || verb === 'bi-inspect' || verb?.startsWith('bi-')
+      || verb?.startsWith('pair-') || verb?.startsWith('dual-')) {
+    return executeBi(argv);
+  }
   if (verb === 'inspect') {
     if (args.length !== 1) {
       throw new DeskError('usage', help);
